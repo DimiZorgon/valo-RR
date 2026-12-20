@@ -1,9 +1,5 @@
 import { getRankMeta, getRrProgressPercent } from '../utils/ranks';
 
-/**
- * Composant pur de rendu de l'overlay OBS.
- * Utilisé à la fois dans la prévisualisation du Studio (/) et sur la page dédiée (/overlay).
- */
 export default function OverlayRenderer({ data, config }) {
   if (!data) return null;
 
@@ -23,13 +19,13 @@ export default function OverlayRenderer({ data, config }) {
         <img
           src={rank.tierIconUrl}
           alt={meta.label}
-          className={`${dim} shrink-0 object-contain drop-shadow`}
+          className={`${dim} shrink-0 object-contain`}
         />
       );
     }
     return (
       <div
-        className={`${dim} flex shrink-0 items-center justify-center rounded-md border border-white/15 font-display text-sm font-bold`}
+        className={`${dim} flex shrink-0 items-center justify-center border border-[#ECE8E1]/15 font-display text-sm font-bold`}
         style={{ backgroundColor: meta.bg, color: meta.color }}
       >
         {meta.label.slice(0, 2).toUpperCase()}
@@ -37,39 +33,38 @@ export default function OverlayRenderer({ data, config }) {
     );
   };
 
-  /* 1. STYLE COMPACT / MINIMALISTE */
   if (config.style === 'compact') {
     return (
       <div
-        style={{ ...bgStyle, borderColor: `${accent}55` }}
-        className="w-[300px] overflow-hidden rounded-xl border p-3.5 text-white shadow-2xl backdrop-blur-md"
+        style={{ ...bgStyle, borderColor: `${accent}66`, borderLeftColor: accent }}
+        className="valo-cut-sm w-76 border border-l-3 p-3.5 text-[#ECE8E1]"
       >
         <div className="flex items-center gap-3">
           <RankBadge size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-display text-lg font-bold leading-tight">
+              <span className="truncate font-display text-xl font-extrabold uppercase leading-none tracking-wide">
                 {meta.label}
               </span>
               <span
-                className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
+                className={`border px-1.5 py-0.5 font-mono-num text-[11px] font-bold ${
                   delta >= 0
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-[#FF4655]/20 text-[#FF6B77]'
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    : 'border-[#FF4655]/40 bg-[#FF4655]/15 text-[#FF6B77]'
                 }`}
               >
-                {delta >= 0 ? `+${delta}` : delta} RR
+                {delta >= 0 ? `+${delta}` : delta}
               </span>
             </div>
-            <div className="mt-1 flex items-center justify-between text-xs text-slate-300">
-              <span className="truncate text-slate-400">
+            <div className="mt-1 flex items-center justify-between font-mono-num text-xs">
+              <span className="truncate text-[#8B97A4]">
                 {player.name}#{player.tag}
               </span>
               <span className="font-bold text-white">{rank.rr} RR</span>
             </div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="mt-1.5 h-1.5 w-full bg-[#ECE8E1]/10">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full transition-[width] duration-300"
                 style={{ width: `${progress}%`, backgroundColor: accent }}
               />
             </div>
@@ -77,17 +72,17 @@ export default function OverlayRenderer({ data, config }) {
         </div>
 
         {(config.showWinrate || config.showKd || config.showHistory) && (
-          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+          <div className="mt-3 flex items-center justify-between border-t border-[#ECE8E1]/10 pt-2.5 font-mono-num text-xs">
             <div className="flex items-center gap-3">
               {config.showWinrate && (
                 <div>
-                  <span className="text-slate-400">WR </span>
+                  <span className="text-[#8B97A4]">WR </span>
                   <span className="font-bold text-white">{stats.winrateRecent}%</span>
                 </div>
               )}
               {config.showKd && (
                 <div>
-                  <span className="text-slate-400">K/D </span>
+                  <span className="text-[#8B97A4]">K/D </span>
                   <span className="font-bold text-white">{stats.kdRatio.toFixed(2)}</span>
                 </div>
               )}
@@ -97,7 +92,7 @@ export default function OverlayRenderer({ data, config }) {
                 {lastMatches.map((m) => (
                   <span
                     key={m.id}
-                    className={`flex h-4 w-4 items-center justify-center rounded-[3px] text-[10px] font-bold ${
+                    className={`flex h-4 w-4 items-center justify-center text-[10px] font-bold ${
                       m.result === 'W'
                         ? 'bg-emerald-500/25 text-emerald-300'
                         : 'bg-[#FF4655]/25 text-[#FF6B77]'
@@ -114,25 +109,26 @@ export default function OverlayRenderer({ data, config }) {
     );
   }
 
-  /* 3. STYLE BARRE HORIZONTALE */
   if (config.style === 'bar') {
     return (
       <div
         style={{ ...bgStyle, borderLeftColor: accent }}
-        className="inline-flex items-center gap-4 rounded-lg border border-white/15 border-l-4 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md"
+        className="valo-cut-sm inline-flex items-center gap-4 border border-[#ECE8E1]/15 border-l-4 px-4 py-2.5 text-[#ECE8E1]"
       >
         <div className="flex items-center gap-2.5">
           <RankBadge size="sm" />
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-base font-bold">{meta.label}</span>
-              <span className="text-xs font-bold" style={{ color: accent }}>
+              <span className="font-display text-lg font-extrabold uppercase leading-none tracking-wide">
+                {meta.label}
+              </span>
+              <span className="font-mono-num text-xs font-bold" style={{ color: accent }}>
                 {rank.rr} RR
               </span>
             </div>
-            <div className="mt-1 h-1 w-28 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-1 h-1 w-28 bg-[#ECE8E1]/10">
               <div
-                className="h-full rounded-full"
+                className="h-full"
                 style={{ width: `${progress}%`, backgroundColor: accent }}
               />
             </div>
@@ -140,29 +136,29 @@ export default function OverlayRenderer({ data, config }) {
         </div>
 
         {config.showWinrate && (
-          <div className="border-l border-white/10 pl-3.5 text-center">
-            <div className="text-[10px] uppercase tracking-wider text-slate-400">Winrate</div>
-            <div className="font-display text-sm font-bold text-white">
+          <div className="border-l border-[#ECE8E1]/12 pl-3.5 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-[#8B97A4]">WR</div>
+            <div className="font-mono-num text-sm font-bold text-white">
               {stats.winrateRecent}%
             </div>
           </div>
         )}
 
         {config.showKd && (
-          <div className="border-l border-white/10 pl-3.5 text-center">
-            <div className="text-[10px] uppercase tracking-wider text-slate-400">K/D</div>
-            <div className="font-display text-sm font-bold text-white">
+          <div className="border-l border-[#ECE8E1]/12 pl-3.5 text-center">
+            <div className="text-[10px] uppercase tracking-widest text-[#8B97A4]">K/D</div>
+            <div className="font-mono-num text-sm font-bold text-white">
               {stats.kdRatio.toFixed(2)}
             </div>
           </div>
         )}
 
         {config.showHistory && lastMatches.length > 0 && (
-          <div className="flex items-center gap-1.5 border-l border-white/10 pl-3.5">
+          <div className="flex items-center gap-1 border-l border-[#ECE8E1]/12 pl-3.5 font-mono-num">
             {lastMatches.slice(0, 4).map((m) => (
               <span
                 key={m.id}
-                className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
+                className={`px-1.5 py-0.5 text-[11px] font-bold ${
                   m.result === 'W'
                     ? 'bg-emerald-500/20 text-emerald-300'
                     : 'bg-[#FF4655]/20 text-[#FF6B77]'
@@ -177,63 +173,59 @@ export default function OverlayRenderer({ data, config }) {
     );
   }
 
-  /* 2. STYLE CARTE COMPLÈTE */
   return (
     <div
       style={{ ...bgStyle, borderColor: `${accent}55` }}
-      className="w-[340px] overflow-hidden rounded-xl border text-white shadow-2xl backdrop-blur-md"
+      className="valo-cut w-84 border text-[#ECE8E1]"
     >
       <div className="h-1 w-full" style={{ backgroundColor: accent }} />
       <div className="p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <RankBadge size="lg" />
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                {player.name}#{player.tag}
-              </p>
-              <h3 className="font-display text-xl font-bold" style={{ color: meta.color }}>
-                {meta.label}
-              </h3>
-              <p className="text-xs font-semibold text-white">
-                {rank.rr} / 100 RR
-                <span
-                  className={`ml-2 ${
-                    delta >= 0 ? 'text-emerald-400' : 'text-[#FF6B77]'
-                  }`}
-                >
-                  ({delta >= 0 ? `+${delta}` : delta})
-                </span>
-              </p>
-            </div>
+        <div className="flex items-center gap-3">
+          <RankBadge size="lg" />
+          <div>
+            <p className="font-mono-num text-[11px] uppercase tracking-wider text-[#8B97A4]">
+              {player.name}#{player.tag}
+            </p>
+            <h3
+              className="font-display text-2xl font-extrabold uppercase leading-none tracking-wide"
+              style={{ color: meta.color }}
+            >
+              {meta.label}
+            </h3>
+            <p className="mt-1 font-mono-num text-xs font-bold text-white">
+              {rank.rr} / 100 RR
+              <span className={`ml-2 ${delta >= 0 ? 'text-emerald-400' : 'text-[#FF6B77]'}`}>
+                ({delta >= 0 ? `+${delta}` : delta})
+              </span>
+            </p>
           </div>
         </div>
 
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="mt-3 h-1.5 w-full bg-[#ECE8E1]/10">
           <div
-            className="h-full rounded-full transition-all duration-500"
+            className="h-full transition-[width] duration-300"
             style={{ width: `${progress}%`, backgroundColor: accent }}
           />
         </div>
 
         {(config.showWinrate || config.showKd) && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-2 divide-x divide-[#ECE8E1]/10 border border-[#ECE8E1]/10 bg-[#0F1923]/60">
             {config.showWinrate && (
-              <div className="rounded-lg bg-white/5 px-3 py-2">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  Winrate récent
+              <div className="px-3 py-2">
+                <div className="text-[10px] uppercase tracking-widest text-[#8B97A4]">
+                  Winrate
                 </div>
-                <div className="font-display text-lg font-bold text-white">
+                <div className="font-mono-num text-base font-bold text-white">
                   {stats.winrateRecent}%
                 </div>
               </div>
             )}
             {config.showKd && (
-              <div className="rounded-lg bg-white/5 px-3 py-2">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="px-3 py-2">
+                <div className="text-[10px] uppercase tracking-widest text-[#8B97A4]">
                   Ratio K/D
                 </div>
-                <div className="font-display text-lg font-bold text-white">
+                <div className="font-mono-num text-base font-bold text-white">
                   {stats.kdRatio.toFixed(2)}
                 </div>
               </div>
@@ -242,23 +234,19 @@ export default function OverlayRenderer({ data, config }) {
         )}
 
         {config.showHistory && lastMatches.length > 0 && (
-          <div className="mt-3 space-y-1.5 border-t border-white/10 pt-3">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Dernières parties
-            </div>
+          <div className="mt-3 divide-y divide-[#ECE8E1]/8 border border-[#ECE8E1]/10 bg-[#0F1923]/60">
             {lastMatches.slice(0, 4).map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between rounded bg-white/5 px-2.5 py-1.5 text-xs"
+                className={`flex items-center justify-between border-l-2 px-2.5 py-1.5 font-mono-num text-xs ${
+                  m.result === 'W' ? 'border-l-emerald-400' : 'border-l-[#FF4655]'
+                }`}
               >
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      m.result === 'W' ? 'bg-emerald-400' : 'bg-[#FF4655]'
-                    }`}
-                  />
-                  <span className="font-medium text-white">{m.map}</span>
-                  <span className="text-slate-400">{m.score}</span>
+                  <span className="font-display text-sm font-bold uppercase tracking-wide text-white">
+                    {m.map}
+                  </span>
+                  <span className="text-[#8B97A4]">{m.score}</span>
                 </div>
                 <span
                   className={`font-bold ${

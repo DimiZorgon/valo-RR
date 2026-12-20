@@ -1,25 +1,21 @@
-import { Crosshair, Flame, Percent, Swords } from 'lucide-react';
-
 export default function StatsSummary({ stats, matchCount }) {
-  const cards = [
+  const items = [
     {
-      label: `Winrate (${matchCount} dernières)`,
+      label: `Winrate (${matchCount}G)`,
       value: `${stats.winrateRecent}%`,
-      sub: 'Parties compétitives récentes',
-      icon: Flame,
+      sub: 'Compétitif récent',
       accent: stats.winrateRecent >= 50 ? 'text-emerald-400' : 'text-[#FF4655]',
     },
     {
-      label: 'Winrate Saison',
+      label: 'Winrate Acte',
       value: stats.winrateSeason !== null ? `${stats.winrateSeason}%` : '—',
       sub:
         stats.gamesSeason > 0
-          ? `${stats.winsSeason}V / ${stats.gamesSeason - stats.winsSeason}D (${stats.gamesSeason} matchs)`
+          ? `${stats.winsSeason}V - ${stats.gamesSeason - stats.winsSeason}D`
           : 'Acte en cours',
-      icon: Percent,
       accent:
         stats.winrateSeason === null
-          ? 'text-slate-300'
+          ? 'text-[#C8D0D8]'
           : stats.winrateSeason >= 50
             ? 'text-emerald-400'
             : 'text-[#FF4655]',
@@ -27,39 +23,30 @@ export default function StatsSummary({ stats, matchCount }) {
     {
       label: 'Ratio K/D',
       value: stats.kdRatio.toFixed(2),
-      sub: `${stats.avgKills} K / ${stats.avgDeaths} D par match`,
-      icon: Crosshair,
+      sub: `${stats.avgKills}K / ${stats.avgDeaths}D moy.`,
       accent: stats.kdRatio >= 1 ? 'text-emerald-400' : 'text-amber-400',
     },
     {
-      label: 'Kills moyens',
-      value: stats.avgKills,
+      label: 'Kills / Match',
+      value: String(stats.avgKills),
       sub: `Sur ${matchCount} parties`,
-      icon: Swords,
-      accent: 'text-sky-400',
+      accent: 'text-[#ECE8E1]',
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
-          <div
-            key={card.label}
-            className="rounded-xl border border-white/10 bg-[#16222E] p-4 shadow-sm"
-          >
-            <div className="flex items-center justify-between text-slate-400">
-              <span className="text-xs font-medium">{card.label}</span>
-              <Icon className="h-4 w-4 opacity-70" />
-            </div>
-            <div className={`mt-2 font-display text-2xl font-bold ${card.accent}`}>
-              {card.value}
-            </div>
-            <p className="mt-0.5 text-[11px] text-slate-400">{card.sub}</p>
+    <div className="grid grid-cols-2 divide-x divide-y divide-[#ECE8E1]/10 border border-[#ECE8E1]/12 bg-[#14202B] sm:grid-cols-4 sm:divide-y-0">
+      {items.map((item) => (
+        <div key={item.label} className="p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-widest text-[#8B97A4]">
+            {item.label}
           </div>
-        );
-      })}
+          <div className={`mt-2 font-mono-num text-2xl font-bold ${item.accent}`}>
+            {item.value}
+          </div>
+          <div className="mt-1 font-mono-num text-[11px] text-[#5F6E7D]">{item.sub}</div>
+        </div>
+      ))}
     </div>
   );
 }

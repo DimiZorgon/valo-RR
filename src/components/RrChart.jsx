@@ -1,18 +1,16 @@
 import { useState } from 'react';
-import { BarChart3 } from 'lucide-react';
 
 export default function RrChart({ matches = [] }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   if (!matches.length) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-white/10 bg-[#16222E] text-sm text-slate-400">
-        Aucune donnée compétitive récente à afficher.
+      <div className="flex h-64 items-center justify-center border border-[#ECE8E1]/12 bg-[#14202B] text-sm text-[#8B97A4]">
+        Aucune partie compétitive récente.
       </div>
     );
   }
 
-  // Chronologique : plus ancien à gauche, plus récent à droite
   const ordered = [...matches].reverse();
   const width = 640;
   const height = 220;
@@ -22,15 +20,14 @@ export default function RrChart({ matches = [] }) {
   const plotH = height - padY * 2;
 
   const maxRr = Math.max(100, ...ordered.map((m) => m.rrAfter ?? 0));
-  const minRr = 0;
 
   const points = ordered.map((m, i) => {
     const x =
       ordered.length === 1
         ? padX + plotW / 2
         : padX + (i / (ordered.length - 1)) * plotW;
-    const val = Math.max(minRr, Math.min(maxRr, m.rrAfter ?? 0));
-    const y = padY + plotH - ((val - minRr) / Math.max(1, maxRr - minRr)) * plotH;
+    const val = Math.max(0, Math.min(maxRr, m.rrAfter ?? 0));
+    const y = padY + plotH - (val / Math.max(1, maxRr)) * plotH;
     return { x, y, match: m, index: i };
   });
 
@@ -39,28 +36,28 @@ export default function RrChart({ matches = [] }) {
   const activePoint = hoveredIdx !== null ? points[hoveredIdx] : null;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#16222E] p-5 shadow-lg">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-[#FF4655]" />
-          <h3 className="font-display text-lg font-bold tracking-wide text-white">
-            Évolution RR ({ordered.length} dernières parties)
+    <div className="border border-[#ECE8E1]/12 bg-[#14202B] p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE8E1]/10 pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="h-4 w-1 bg-[#FF4655]" />
+          <h3 className="font-display text-lg font-bold uppercase tracking-wider text-[#ECE8E1]">
+            Évolution RR ({ordered.length} dernières)
           </h3>
         </div>
         {activePoint ? (
-          <div className="flex items-center gap-2 rounded bg-[#0F1923] px-2.5 py-1 text-xs">
+          <div className="flex items-center gap-2 border border-[#ECE8E1]/15 bg-[#0F1923] px-2.5 py-1 font-mono-num text-[11px]">
             <span
               className={`font-bold ${
                 activePoint.match.result === 'W' ? 'text-emerald-400' : 'text-[#FF4655]'
               }`}
             >
-              {activePoint.match.result === 'W' ? 'Victoire' : activePoint.match.result === 'D' ? 'Égalité' : 'Défaite'}
+              {activePoint.match.result}
             </span>
-            <span className="text-slate-300">{activePoint.match.map}</span>
-            <span className="text-slate-500">•</span>
-            <span className="text-slate-300">{activePoint.match.score}</span>
-            <span className="text-slate-500">•</span>
-            <span className="font-semibold text-white">{activePoint.match.rrAfter} RR</span>
+            <span className="text-[#ECE8E1]">{activePoint.match.map}</span>
+            <span className="text-[#5F6E7D]">/</span>
+            <span className="text-[#C8D0D8]">{activePoint.match.score}</span>
+            <span className="text-[#5F6E7D]">/</span>
+            <span className="font-bold text-white">{activePoint.match.rrAfter} RR</span>
             <span
               className={
                 activePoint.match.rrDelta >= 0 ? 'text-emerald-400' : 'text-[#FF4655]'
@@ -70,11 +67,13 @@ export default function RrChart({ matches = [] }) {
             </span>
           </div>
         ) : (
-          <span className="text-xs text-slate-400">Survolez un point pour les détails</span>
+          <span className="font-mono-num text-[11px] uppercase tracking-wider text-[#5F6E7D]">
+            Survoler un point
+          </span>
         )}
       </div>
 
-      <div className="relative w-full">
+      <div className="w-full">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-52 w-full overflow-visible"
@@ -83,12 +82,11 @@ export default function RrChart({ matches = [] }) {
         >
           <defs>
             <linearGradient id="rrAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF4655" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#FF4655" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#FF4655" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#FF4655" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* Lignes de grille horizontales */}
           {[0, 25, 50, 75, 100].map((tick) => {
             if (tick > maxRr) return null;
             const y = padY + plotH - (tick / maxRr) * plotH;
@@ -99,14 +97,13 @@ export default function RrChart({ matches = [] }) {
                   y1={y}
                   x2={width - padX}
                   y2={y}
-                  stroke="rgba(255,255,255,0.07)"
-                  strokeDasharray="4 4"
+                  stroke="rgba(236,232,225,0.08)"
                 />
                 <text
                   x={padX - 8}
-                  y={y + 4}
+                  y={y + 3}
                   textAnchor="end"
-                  className="fill-slate-500 text-[10px]"
+                  className="fill-[#5F6E7D] font-mono text-[10px]"
                 >
                   {tick}
                 </text>
@@ -114,23 +111,20 @@ export default function RrChart({ matches = [] }) {
             );
           })}
 
-          {/* Aire sous la courbe */}
           <polygon points={areaPoints} fill="url(#rrAreaGrad)" />
 
-          {/* Courbe RR */}
           <polyline
             fill="none"
             stroke="#FF4655"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-            strokeLinecap="round"
+            strokeWidth="2"
+            strokeLinejoin="miter"
             points={polylinePoints}
           />
 
-          {/* Points interactifs */}
           {points.map((p) => {
             const isWin = p.match.result === 'W';
             const isActive = hoveredIdx === p.index;
+            const size = isActive ? 9 : 6;
             return (
               <g
                 key={p.match.id}
@@ -138,21 +132,21 @@ export default function RrChart({ matches = [] }) {
                 onMouseEnter={() => setHoveredIdx(p.index)}
                 onMouseLeave={() => setHoveredIdx(null)}
               >
-                {/* Zone de capture agrandie */}
                 <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={isActive ? 6.5 : 4.5}
+                <rect
+                  x={p.x - size / 2}
+                  y={p.y - size / 2}
+                  width={size}
+                  height={size}
                   fill={isWin ? '#10B981' : '#FF4655'}
                   stroke="#0F1923"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                 />
                 <text
                   x={p.x}
                   y={height - 4}
                   textAnchor="middle"
-                  className="fill-slate-400 text-[10px] font-semibold"
+                  className="fill-[#8B97A4] font-mono text-[10px] font-semibold"
                 >
                   {p.match.rrDelta >= 0 ? `+${p.match.rrDelta}` : p.match.rrDelta}
                 </text>

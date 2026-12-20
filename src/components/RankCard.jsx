@@ -1,4 +1,3 @@
-import { Award, TrendingDown, TrendingUp } from 'lucide-react';
 import { getRankMeta, getRrProgressPercent } from '../utils/ranks';
 
 export default function RankCard({ player, rank }) {
@@ -8,10 +7,9 @@ export default function RankCard({ player, rank }) {
   const delta = rank.lastRrChange ?? 0;
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#16222E] p-5 shadow-lg">
-      {/* Liseré d'accent supérieur */}
+    <div className="valo-cut relative border border-[#ECE8E1]/12 bg-[#14202B] p-5">
       <div
-        className="absolute inset-x-0 top-0 h-1"
+        className="absolute inset-x-0 top-0 h-0.5"
         style={{ backgroundColor: meta.color }}
       />
 
@@ -21,11 +19,11 @@ export default function RankCard({ player, rank }) {
             <img
               src={rank.tierIconUrl}
               alt={meta.label}
-              className="h-16 w-16 shrink-0 object-contain drop-shadow"
+              className="h-16 w-16 shrink-0 object-contain"
             />
           ) : (
             <div
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-white/10 font-display text-xl font-bold"
+              className="flex h-16 w-16 shrink-0 items-center justify-center border border-[#ECE8E1]/15 font-display text-2xl font-bold"
               style={{ backgroundColor: meta.bg, color: meta.color }}
             >
               {meta.tierNumber || meta.label.slice(0, 2).toUpperCase()}
@@ -33,62 +31,46 @@ export default function RankCard({ player, rank }) {
           )}
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            <p className="font-mono-num text-xs uppercase tracking-wider text-[#8B97A4]">
               {player.name}
-              <span className="text-slate-500">#{player.tag}</span> ·{' '}
-              <span className="uppercase">{player.region}</span>
+              <span className="text-[#5F6E7D]">#{player.tag}</span> // {player.region}
             </p>
             <h2
-              className="mt-0.5 font-display text-2xl font-bold tracking-wide"
+              className="mt-0.5 font-display text-3xl font-extrabold uppercase leading-none tracking-wide"
               style={{ color: meta.color }}
             >
               {meta.label}
             </h2>
-            <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
-              <span>{rank.elo ? `${rank.elo} ELO` : 'Compétitif'}</span>
-              {peakMeta && (
-                <>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1 text-slate-300">
-                    <Award className="h-3.5 w-3.5 text-amber-400" />
-                    Peak : {peakMeta.label}
-                  </span>
-                </>
-              )}
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-num text-[11px] text-[#8B97A4]">
+              <span>{rank.elo ? `${rank.elo} ELO` : 'COMPÉTITIF'}</span>
+              {peakMeta && <span className="text-[#C8D0D8]">PEAK {peakMeta.label}</span>}
             </div>
           </div>
         </div>
 
-        {/* Badge dernière variation RR */}
-        <div
-          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold ${
+        <span
+          className={`border px-2 py-0.5 font-mono-num text-xs font-bold ${
             delta >= 0
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-              : 'bg-[#FF4655]/15 text-[#FF6B77] border border-[#FF4655]/30'
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+              : 'border-[#FF4655]/40 bg-[#FF4655]/10 text-[#FF6B77]'
           }`}
         >
-          {delta >= 0 ? (
-            <TrendingUp className="h-3.5 w-3.5" />
-          ) : (
-            <TrendingDown className="h-3.5 w-3.5" />
-          )}
           {delta >= 0 ? `+${delta}` : delta} RR
-        </div>
+        </span>
       </div>
 
-      {/* Barre de progression RR */}
       <div className="mt-5">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Progression RR
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-[#8B97A4]">
+            Progression palier
           </span>
-          <span className="font-display text-lg font-bold text-white">
-            {rank.rr} <span className="text-xs font-normal text-slate-400">/ 100 RR</span>
+          <span className="font-mono-num text-sm font-bold text-[#ECE8E1]">
+            {rank.rr} <span className="text-xs font-normal text-[#8B97A4]">/ 100 RR</span>
           </span>
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0F1923]">
+        <div className="h-2 w-full bg-[#0F1923]">
           <div
-            className="h-full rounded-full transition-all duration-500"
+            className="h-full transition-[width] duration-300"
             style={{
               width: `${progress}%`,
               backgroundColor: meta.color,

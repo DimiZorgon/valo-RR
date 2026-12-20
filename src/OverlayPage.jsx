@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import OverlayRenderer from './components/OverlayRenderer';
 import { fetchValorantStats, resolveApiKey } from './services/henrikApi';
-import { parseOverlayParams } from './utils/overlayUrl';
+import { OVERLAY_POSITION_MAP, parseOverlayParams } from './utils/overlayUrl';
 
-/**
- * Page dédiée exclusivement à l'overlay OBS (/overlay).
- * Fond 100% transparent, aucun mode démo si la clé API est absente,
- * rafraîchissement automatique périodique (60s par défaut).
- */
 export default function OverlayPage() {
   const [config] = useState(() => parseOverlayParams(window.location.search));
   const [data, setData] = useState(null);
@@ -41,19 +36,22 @@ export default function OverlayPage() {
 
   useEffect(() => {
     loadData();
-    const intervalMs = (config.refreshSec || 60) * 1000;
+    const intervalMs = Math.max(60, config.refreshSec || 60) * 1000;
     const timer = setInterval(loadData, intervalMs);
     return () => clearInterval(timer);
   }, [loadData, config.refreshSec]);
 
+  const posMeta = OVERLAY_POSITION_MAP[config.pos] || OVERLAY_POSITION_MAP.tl;
+  const scaleFactor = (config.scale ?? 100) / 100;
+
   if (error) {
     return (
-      <div className="inline-block p-3">
-        <div className="max-w-sm rounded-lg border border-[#FF4655]/60 bg-[#0F1923]/95 px-4 py-3 text-xs text-white shadow-xl">
-          <div className="font-display text-sm font-bold uppercase tracking-wider text-[#FF4655]">
-            VALO HUD — Erreur Overlay
+      <div className={`flex h-screen w-screen p-4 ${posMeta.alignClass}`}>
+        <div className="valo-cut-sm max-w-sm border border-[#FF4655]/60 border-l-3 border-l-[#FF4655] bg-[#0F1923]/95 px-4 py-3 text-xs text-[#ECE8E1]">
+          <div className="font-display text-sm font-extrabold uppercase tracking-wider text-[#FF4655]">
+            VALO HUD // Erreur Overlay
           </div>
-          <p className="mt-1 text-slate-200">{error}</p>
+          <p className="mt-1 text-[#C8D0D8]">{error}</p>
         </div>
       </div>
     );
@@ -64,8 +62,15 @@ export default function OverlayPage() {
   }
 
   return (
-    <div className="inline-block p-3">
-      <OverlayRenderer data={data} config={config} />
+    <div className={`flex h-screen w-screen p-4 ${posMeta.alignClass}`}>
+      <div
+        style={{
+          transform: `scale(${scaleFactor})`,
+          transformOrigin: posMeta.origin,
+        }}
+      >
+        <OverlayRenderer data={data} config={config} />
+      </div>
     </div>
   );
 }
