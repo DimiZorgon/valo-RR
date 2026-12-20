@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Rajdhani', 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Damier transparent pour l'aperçu Overlay Studio */
+.bg-checkerboard {
+  background-color: #16222e;
+  background-image:
+    linear-gradient(45deg, #1f2e3d 25%, transparent 25%),
+    linear-gradient(-45deg, #1f2e3d 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1f2e3d 75%),
+    linear-gradient(-45deg, transparent 75%, #1f2e3d 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+/* Scrollbar discrète */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f1923;
+}
+::-webkit-scrollbar-thumb {
+  background: #273849;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ff4655;
+}
